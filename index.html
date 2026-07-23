@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Live TTS Studio</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header glass">
+      <div class="brand-group">
+        <div class="logo-icon-wrapper">
+          <i data-lucide="waves" class="logo-icon"></i>
+        </div>
+        <div class="brand-titles">
+          <h1>Gemini Live <span>TTS Studio</span></h1>
+          <span class="brand-subtitle">Real-time Speech Synthesis & Audio Engine</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="engine-badge">
+          <i data-lucide="cpu" class="badge-icon"></i>
+          <span>24kHz PCM Direct WebSocket</span>
+        </div>
+        <div class="status-indicator-container">
+          <span id="connectionStatus" class="status disconnected">Disconnected</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Studio Grid -->
+    <div class="studio-grid">
+      <!-- Left Sidebar Configuration Dock -->
+      <aside class="sidebar-dock">
+        <!-- API Credentials Card -->
+        <div class="card glass">
+          <div class="card-title-row">
+            <h2><i data-lucide="key-round" class="section-icon"></i> API Credentials</h2>
+            <span id="keySavedIndicator" class="helper-text hidden">
+              <i data-lucide="check-circle-2"></i> Saved
+            </span>
+          </div>
+          <div class="form-group">
+            <label for="apiKeyInput">Gemini API Key</label>
+            <div class="input-with-action">
+              <input type="password" id="apiKeyInput" placeholder="Enter AI Studio API Key..."
+                autocomplete="current-password">
+              <button id="toggleKeyVisibility" class="btn-icon-only" title="Toggle visibility">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+            <div class="key-actions">
+              <button id="saveKeyBtn" class="btn secondary-btn small-btn">
+                <i data-lucide="save"></i> Save Key
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engine & Voice Settings Card -->
+        <div class="card glass">
+          <h2><i data-lucide="sliders" class="section-icon"></i> Voice & Engine Config</h2>
+
+          <div class="form-group">
+            <label for="modelSelect">Gemini Model</label>
+            <div class="select-wrapper">
+              <select id="modelSelect">
+                <option value="gemini-3.1-flash-live-preview">Gemini 3.1 Flash Live (Recommended)</option>
+            
+              </select>
+              <i data-lucide="chevron-down" class="select-arrow"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="voiceSelect">Voice Persona</label>
+            <div class="select-wrapper">
+              <select id="voiceSelect">
+                <!-- Featured Voices -->
+                <optgroup label="Popular Featured Voices">
+                  <option value="Puck" selected>Puck (Upbeat & Lively)</option>
+                  <option value="Charon">Charon (Informative & Calm)</option>
+                  <option value="Kore">Kore (Firm & Strong)</option>
+                  <option value="Fenrir">Fenrir (Excitable & Passionate)</option>
+                  <option value="Aoede">Aoede (Breezy & Natural)</option>
+                </optgroup>
+                <!-- Additional Prebuilt Voices -->
+                <optgroup label="All Prebuilt Voices">
+                  <option value="Achernar">Achernar (Soft)</option>
+                  <option value="Achird">Achird (Friendly)</option>
+                  <option value="Algenib">Algenib (Gravelly)</option>
+                  <option value="Algieba">Algieba (Smooth)</option>
+                  <option value="Alnilam">Alnilam (Firm)</option>
+                  <option value="Autonoe">Autonoe (Bright)</option>
+                  <option value="Callirrhoe">Callirrhoe (Easy-going)</option>
+                  <option value="Despina">Despina (Smooth)</option>
+                  <option value="Enceladus">Enceladus (Breathy)</option>
+                  <option value="Erinome">Erinome (Clear)</option>
+                  <option value="Gacrux">Gacrux (Mature)</option>
+                  <option value="Iapetus">Iapetus (Clear)</option>
+                  <option value="Laomedeia">Laomedeia (Upbeat)</option>
+                  <option value="Leda">Leda (Youthful)</option>
+                  <option value="Orus">Orus (Firm)</option>
+                  <option value="Pulcherrima">Pulcherrima (Forward)</option>
+                  <option value="Rasalgethi">Rasalgethi (Informative)</option>
+                  <option value="Sadachbia">Sadachbia (Lively)</option>
+                  <option value="Sadaltager">Sadaltager (Knowledgeable)</option>
+                  <option value="Schedar">Schedar (Even)</option>
+                  <option value="Sulafat">Sulafat (Warm)</option>
+                  <option value="Umbriel">Umbriel (Easy-going)</option>
+                  <option value="Vindemiatrix">Vindemiatrix (Gentle)</option>
+                  <option value="Zephyr">Zephyr (Bright)</option>
+                  <option value="Zubenelgenubi">Zubenelgenubi (Casual)</option>
+                </optgroup>
+              </select>
+              <i data-lucide="chevron-down" class="select-arrow"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Speaking Tone & Style</label>
+            <div class="style-pills-grid" id="stylePills">
+              <button type="button" class="style-pill active" data-value="standard">
+                <i data-lucide="volume-2"></i> Standard
+              </button>
+              <button type="button" class="style-pill" data-value="calm">
+                <i data-lucide="sparkles"></i> Calm
+              </button>
+              <button type="button" class="style-pill" data-value="slow">
+                <i data-lucide="hourglass"></i> Slow
+              </button>
+              <button type="button" class="style-pill" data-value="news">
+                <i data-lucide="newspaper"></i> News
+              </button>
+              <button type="button" class="style-pill" data-value="teacher">
+                <i data-lucide="graduation-cap"></i> Teacher
+              </button>
+              <button type="button" class="style-pill" data-value="energetic">
+                <i data-lucide="zap"></i> Energetic
+              </button>
+            </div>
+            <!-- Hidden native select for JS state synchronization -->
+            <select id="styleSelect" class="hidden">
+              <option value="standard" selected>Standard</option>
+              <option value="calm">Calm</option>
+              <option value="slow">Slow</option>
+              <option value="news">News</option>
+              <option value="teacher">Teacher</option>
+              <option value="energetic">Energetic</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Audio Equalizer Visualizer -->
+        <div class="card glass visualizer-card">
+          <div class="card-title-row">
+            <h2><i data-lucide="activity" class="section-icon"></i> Audio Spectrum</h2>
+            <span class="live-dot" id="visualizerLiveDot"></span>
+          </div>
+          <div class="visualizer-container">
+            <canvas id="visualizerCanvas" width="300" height="60"></canvas>
+          </div>
+        </div>
+
+        <!-- Primary Session Action Button -->
+        <button id="connectBtn" class="btn primary-btn btn-pulse session-btn">
+          <i data-lucide="power" class="btn-icon"></i>
+          <span>Start Live Session</span>
+        </button>
+      </aside>
+
+      <!-- Right Main Workspace -->
+      <main class="studio-workspace">
+        <!-- History / Speech Library Card -->
+        <div class="card glass history-card">
+          <div class="card-header">
+            <div class="header-left">
+              <h2><i data-lucide="history" class="section-icon"></i> Speech History & Library</h2>
+              <span id="historyCountBadge" class="count-badge">0 items</span>
+            </div>
+            <div class="header-actions-right">
+              <div class="search-box">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="historySearchInput" placeholder="Filter history...">
+              </div>
+              <button id="clearHistoryBtn" class="btn-text warning-hover" title="Clear All History">
+                <i data-lucide="trash-2"></i> Clear All
+              </button>
+            </div>
+          </div>
+          <div id="chatHistory" class="chat-history">
+            <!-- Dynamic entries inserted here -->
+            <div class="empty-state">
+              <div class="empty-icon-ring">
+                <i data-lucide="mic-off" class="empty-icon"></i>
+              </div>
+              <h3>No Audio Generated Yet</h3>
+              <p>Connect your Gemini API key, click <strong>Start Live Session</strong>, and type sentences below to
+                synthesize real-time speech.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Text Console Card -->
+        <div class="card glass input-card">
+          <!-- Preset Chips Bar -->
+          <div class="presets-bar">
+            <span class="presets-label"><i data-lucide="sparkles"></i> Quick Presets:</span>
+            <div class="preset-chips-scroll">
+              <button type="button" class="preset-chip"
+                data-text="I am happy to learn new things. — আমি নতুন কিছু শিখতে পেরে আনন্দিত।">
+                Bilingual EN/BN
+              </button>
+              <button type="button" class="preset-chip"
+                data-text="Breaking News: Gemini 3.1 Flash Live delivers instant 24kHz audio synthesis directly in your browser.">
+                News Flash
+              </button>
+              <button type="button" class="preset-chip"
+                data-text="Welcome class! Today we will practice clear English pronunciation together step by step.">
+                Teacher Welcome
+              </button>
+              <button type="button" class="preset-chip"
+                data-text="The quick brown fox jumps over the lazy dog near the peaceful flowing river.">
+                Purity Test
+              </button>
+            </div>
+          </div>
+
+          <!-- Input Container -->
+          <div class="input-container">
+            <textarea id="textInput" placeholder="Enter text here... (e.g. 'Hello world! — হ্যালো বিশ্ব!')"
+              disabled></textarea>
+            <button id="sendBtn" class="btn primary-btn send-btn" disabled title="Generate & Speak">
+              <i data-lucide="send"></i>
+            </button>
+          </div>
+          <div class="input-footer">
+            <div class="shortcut-hint">
+              <i data-lucide="corner-down-left"></i> Press <strong>Enter</strong> to speak &bull;
+              <strong>Shift+Enter</strong> for newline
+            </div>
+            <span id="charCount">0 characters</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Icons Initialization -->
+  <script>
+    lucide.createIcons();
+  </script>
+  <!-- App JS -->
+  <script src="app.js"></script>
+</body>
+
+</html>
